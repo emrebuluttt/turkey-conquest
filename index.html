@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Türkiye'yi Fethet - Strateji Oyunu</title>
+    <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1173d4",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "card-light": "#ffffff",
+                        "card-dark": "#1a2530",
+                    },
+                    fontFamily: {
+                        display: ["Space Grotesk"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24
+        }
+
+        .province-path {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .province-path:hover {
+            stroke: #1173d4;
+            stroke-width: 2px;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            z-index: 1001;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+    <!-- Toast notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Oyuna Katıl Modal -->
+    <div id="joinModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style="display: none;">
+        <div class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Fetih'e Katıl</h2>
+                <button onclick="hideJoinModal()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">İsminiz</label>
+                    <input id="playerNameInput" type="text"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent"
+                        placeholder="İsminizi girin" maxlength="20">
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="hideJoinModal()"
+                        class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                        İptal
+                    </button>
+                    <button id="joinGameBtn"
+                        class="flex-1 bg-primary hover:bg-primary/90 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                        Oyuna Katıl
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Switcher Modal -->
+    <div id="playerSwitcherModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+        style="display: none;">
+        <div class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">Oyuncu Değiştir</h2>
+            <div class="space-y-3 mb-6">
+                <div id="playerSwitcherList">
+                    <!-- Dinamik oyuncu listesi buraya eklenecek -->
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="hidePlayerSwitcher()"
+                    class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    İptal
+                </button>
+                <button onclick="addNewPlayer()"
+                    class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                    Yeni Oyuncu Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Management Modal -->
+    <div id="playerManagementModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+        style="display: none;">
+        <div
+            class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-4xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Oyuncu Yönetimi</h2>
+                <button onclick="hidePlayerManagement()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Oyuncu</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">İller</th>
+                                <th class="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Durum</th>
+                                <th class="text-right py-3 px-4 font-semibold text-gray-900 dark:text-white">Eylemler
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerManagementTable" class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <!-- Dinamik içerik -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div class="text-sm text-gray-600 dark:text-gray-400">
+                    Toplam <span id="totalPlayersCount">0</span> oyuncu
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="hidePlayerManagement()"
+                        class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        Kapat
+                    </button>
+                    <button onclick="showJoinModal(); hidePlayerManagement();"
+                        class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+                        Yeni Oyuncu Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attack Confirmation Modal -->
+    <div id="attackConfirmModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+        style="display: none;">
+        <div class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Saldırı Onayı</h2>
+                <button onclick="hideAttackConfirm()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <p id="attackConfirmMessage" class="text-gray-700 dark:text-gray-300 mb-4"></p>
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div class="text-sm">
+                            <p class="font-medium text-blue-800 dark:text-blue-200">Kazanma Oranları:</p>
+                            <p id="attackOdds" class="text-blue-700 dark:text-blue-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="hideAttackConfirm()"
+                    class="flex-1 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                    İptal
+                </button>
+                <button id="confirmAttackBtn" onclick="confirmAttack()"
+                    class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors">
+                    Saldır!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" style="display: none;">
+        <div
+            class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Türkiye'yi Fethet - Oyun Kuralları</h2>
+                <button onclick="hideRules()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto pr-2">
+                <div class="space-y-6">
+                    <div
+                        class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                        <h3 class="font-bold text-green-800 dark:text-green-200 mb-2">🎯 Oyunun Amacı</h3>
+                        <p class="text-green-700 dark:text-green-300">Mümkün olduğunca çok il fethetmek ve Türkiye'nin
+                            en büyük imparatorluğunu kurmak!</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">1. Oyuna Katılma</h4>
+                            <p class="text-gray-700 dark:text-gray-300">İsminizle oyuna katılın ve rastgele bir
+                                başlangıç ili alın.</p>
+                        </div>
+
+                        <div class="border-l-4 border-purple-500 pl-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">2. Saldırı Sistemi</h4>
+                            <p class="text-gray-700 dark:text-gray-300 mb-2">Herhangi bir ile tıklayarak saldırın.
+                                Sadece sahip olduğunuz illere komşu illere saldırabilirsiniz.</p>
+                            <div class="bg-gray-100 dark:bg-gray-800 rounded p-3 text-sm">
+                                <p class="font-medium text-gray-900 dark:text-white mb-1">Kazanma Oranları:</p>
+                                <ul class="text-gray-700 dark:text-gray-300 space-y-1">
+                                    <li>• Tarafsız ile saldırı: <span class="font-medium text-green-600">%90</span>
+                                        kazanma şansı</li>
+                                    <li>• Başka oyuncuya saldırı: <span class="font-medium text-orange-600">%70</span>
+                                        kazanma şansı</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">3. Saldırı Koşulları</h4>
+                            <ul class="text-gray-700 dark:text-gray-300 space-y-1">
+                                <li>• En az bir iliniz olmalı</li>
+                                <li>• Sadece komşu illere saldırabilirsiniz</li>
+                                <li>• Kendi ilinize saldıramazsınız</li>
+                            </ul>
+                        </div>
+
+                        <div class="border-l-4 border-yellow-500 pl-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">4. Oyuncu Seçimi</h4>
+                            <p class="text-gray-700 dark:text-gray-300">Oyuncular listesinden bir oyuncu seçerek onun
+                                saldırabilir illerini harita üzerinde görebilirsiniz.</p>
+                        </div>
+
+                        <div class="border-l-4 border-indigo-500 pl-4">
+                            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">5. Canlı Güncellemeler</h4>
+                            <p class="text-gray-700 dark:text-gray-300">Tüm oyuncu eylemlerini canlı olarak görün ve
+                                lider tahtasında sıralamanızı takip edin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <button onclick="hideRules()"
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition-colors">
+                    Anlaşıldı!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboardModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+        style="display: none;">
+        <div
+            class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">🏆 Lider Tahtası</h2>
+                <button onclick="hideLeaderboard()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto">
+                <div id="leaderboardContent" class="space-y-3">
+                    <!-- Dinamik içerik -->
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <button onclick="hideLeaderboard()"
+                    class="px-6 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition-colors">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Settings Modal -->
+    <div id="gameSettingsModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+        style="display: none;">
+        <div class="bg-card-light dark:bg-card-dark rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">⚙️ Oyun Ayarları</h2>
+                <button onclick="hideGameSettings()"
+                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Tarafsız Saldırı Oranı -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Tarafsız İle Saldırı Kazanma Oranı
+                    </label>
+                    <div class="flex items-center gap-4">
+                        <input type="range" id="neutralAttackRate" min="10" max="100" value="90" step="5"
+                            class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                            oninput="updateNeutralRateDisplay(this.value)">
+                        <span id="neutralRateDisplay"
+                            class="text-sm font-medium text-gray-900 dark:text-white w-12">%90</span>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Tarafsız illere saldırırken kazanma şansınız
+                    </p>
+                </div>
+
+                <!-- Düşman Saldırı Oranı -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Düşman İline Saldırı Kazanma Oranı
+                    </label>
+                    <div class="flex items-center gap-4">
+                        <input type="range" id="enemyAttackRate" min="10" max="100" value="70" step="5"
+                            class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                            oninput="updateEnemyRateDisplay(this.value)">
+                        <span id="enemyRateDisplay"
+                            class="text-sm font-medium text-gray-900 dark:text-white w-12">%70</span>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Oyuncu illerine saldırırken kazanma şansınız
+                    </p>
+                </div>
+
+                <!-- Mevcut Ayarlar Özeti -->
+                <div class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Mevcut Ayarlar</h4>
+                    <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                        <div>Tarafsız saldırı: <span id="currentNeutralRate" class="font-medium">%90</span> kazanma
+                        </div>
+                        <div>Düşman saldırı: <span id="currentEnemyRate" class="font-medium">%70</span> kazanma</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <button onclick="resetGameSettings()"
+                    class="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
+                    Sıfırla
+                </button>
+                <button onclick="saveGameSettings()"
+                    class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+                    Kaydet
+                </button>
+                <button onclick="hideGameSettings()"
+                    class="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
+                    İptal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen w-full flex-col">
+        <!-- Header -->
+        <header class="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 px-6 py-3">
+            <div class="flex items-center gap-4">
+                <svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+                </svg>
+                <h1 class="text-xl font-bold text-gray-900 dark:text-white">Türkiye'yi Fethet</h1>
+            </div>
+            <nav class="hidden items-center gap-6 md:flex">
+                <a class="text-sm font-medium text-primary dark:text-primary" href="#">Oyun</a>
+                <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                    href="#" onclick="showRules()">Kurallar</a>
+                <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                    href="#" onclick="showLeaderboard()">Lider Tahtası</a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <button onclick="showGameSettings()"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-primary/20 hover:text-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-primary/30 dark:hover:text-primary"
+                    title="Oyun Ayarları">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4">
+                        </path>
+                    </svg>
+                </button>
+                <button onclick="showJoinModal()"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white hover:bg-green-700 transition-colors"
+                    title="Oyuncu Ekle">
+                    <span class="material-symbols-outlined">person_add</span>
+                </button>
+                <button onclick="resetGame()"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-primary/20 hover:text-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-primary/30 dark:hover:text-primary"
+                    title="Oyunu Sıfırla">
+                    <span class="material-symbols-outlined">refresh</span>
+                </button>
+                <div id="playerAvatar"
+                    class="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+                    ?
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Main Map Area -->
+            <main class="flex-1 overflow-hidden relative">
+                <div id="map-container" class="h-full w-full bg-gray-100 dark:bg-gray-900 relative">
+                    <!-- Map will be rendered here by D3.js -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-lg text-gray-500">Türkiye Haritası Yüklüyor...</div>
+                    </div>
+                </div>
+
+                <!-- Map Controls -->
+                <div class="absolute top-4 left-4 flex flex-col gap-2">
+                    <input id="provinceSearch" type="text"
+                        class="px-4 py-2 bg-white/90 dark:bg-gray-900/90 border border-gray-300 dark:border-gray-600 rounded-lg text-sm"
+                        placeholder="İl ara...">
+                </div>
+
+                <div class="absolute bottom-4 right-4 flex flex-col gap-2">
+                    <button onclick="resetZoom()"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-white/90 dark:bg-gray-900/90 text-gray-700 dark:text-gray-300 shadow-lg transition-colors hover:bg-white dark:hover:bg-gray-800">
+                        <span class="material-symbols-outlined">center_focus_strong</span>
+                    </button>
+                </div>
+            </main>
+
+            <!-- Right Panel -->
+            <aside
+                class="flex w-[380px] flex-col border-l border-gray-200 dark:border-gray-800 bg-card-light dark:bg-card-dark">
+                <div class="flex-1 overflow-y-auto p-4 space-y-6">
+                    <!-- Current Player Info -->
+                    <div id="currentPlayer" class="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">İmparatorluğunuz</h3>
+                        <div class="flex items-center gap-3 mb-2" id="playerInfoSection">
+                            <div id="playerColorIndicator" class="h-4 w-4 rounded-full bg-gray-400"></div>
+                            <span id="currentPlayerName" class="font-medium">Oyuncu seçmediniz</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <span id="currentPlayerProvinces">0</span> il kontrol ediliyor
+                        </div>
+                        <div class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                            İpucu: Oyuncular listesinden bir oyuncu seçin
+                        </div>
+                    </div>
+
+                    <!-- Oyuncular Listesi -->
+                    <div>
+                        <div class="flex items-center justify-between px-2 pb-2">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Oyuncular</h3>
+                            <button onclick="showPlayerManagement()"
+                                class="p-1 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                                title="Oyuncu Yönetimi">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="playersList" class="space-y-1">
+                            <!-- Dinamik içerik -->
+                        </div>
+                    </div>
+
+                    <!-- Lider Tahtası -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white px-2 pb-2">Lider Tahtası</h3>
+                        <div id="leaderboard" class="space-y-1">
+                            <!-- Dinamik içerik -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Oyun Geçmişi -->
+                <div class="border-t border-gray-200 dark:border-gray-800 p-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white pb-3">Oyun Geçmişi</h3>
+                    <div id="gameHistory" class="space-y-3 max-h-64 overflow-y-auto">
+                        <!-- Dinamik içerik -->
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Türkiye illeri komşuluk haritası - Düzeltilmiş ve güncellenmiş veriler
+        const PROVINCE_ADJACENCY = {
+            "Adana": ["Mersin", "Osmaniye", "Kahramanmaraş", "Kayseri", "Niğde", "Hatay"],
+            "Adıyaman": ["Malatya", "Kahramanmaraş", "Gaziantep", "Şanlıurfa", "Diyarbakır"],
+            "Afyonkarahisar": ["Kütahya", "Uşak", "Denizli", "Burdur", "Isparta", "Konya", "Eskişehir"],
+            "Ağrı": ["Kars", "Iğdır", "Erzurum", "Muş", "Bitlis", "Van"],
+            "Aksaray": ["Nevşehir", "Kırşehir", "Kırıkkale", "Ankara", "Niğde", "Konya"],
+            "Amasya": ["Samsun", "Tokat", "Yozgat", "Çorum"],
+            "Ankara": ["Kırıkkale", "Kırşehir", "Aksaray", "Konya", "Eskişehir", "Bolu", "Çankırı", "Çorum"],
+            "Antalya": ["Muğla", "Burdur", "Isparta", "Konya", "Karaman", "Mersin"],
+            "Ardahan": ["Artvin", "Erzurum", "Kars"],
+            "Artvin": ["Rize", "Erzurum", "Ardahan", "Trabzon"],
+            "Aydın": ["İzmir", "Manisa", "Denizli", "Muğla"],
+            "Balıkesir": ["Çanakkale", "Bursa", "Kütahya", "Manisa", "İzmir"],
+            "Bartın": ["Kastamonu", "Karabük", "Zonguldak"],
+            "Batman": ["Siirt", "Bitlis", "Muş", "Diyarbakır", "Mardin"],
+            "Bayburt": ["Gümüşhane", "Erzurum", "Erzincan", "Trabzon", "Giresun"],
+            "Bilecik": ["Kütahya", "Bursa", "Sakarya", "Bolu", "Eskişehir"],
+            "Bingöl": ["Erzurum", "Muş", "Diyarbakır", "Elazığ", "Tunceli"],
+            "Bitlis": ["Ağrı", "Muş", "Van", "Siirt", "Batman"],
+            "Bolu": ["Zonguldak", "Düzce", "Sakarya", "Bilecik", "Eskişehir", "Ankara", "Çankırı", "Karabük"],
+            "Burdur": ["Denizli", "Afyonkarahisar", "Isparta", "Antalya", "Burdur"],
+            "Bursa": ["Balıkesir", "Kütahya", "Bilecik", "Sakarya", "Bilecik", "Yalova", "Kocaeli"],
+            "Çanakkale": ["Balıkesir", "Tekirdağ"],
+            "Çankırı": ["Bolu", "Karabük", "Kastamonu", "Çorum", "Kırıkkale", "Ankara"],
+            "Çorum": ["Amasya", "Yozgat", "Kırıkkale", "Ankara", "Çankırı", "Kastamonu", "Samsun"],
+            "Denizli": ["Aydın", "Muğla", "Burdur", "Isparta", "Afyonkarahisar", "Uşak", "Manisa"],
+            "Diyarbakır": ["Batman", "Mardin", "Şanlıurfa", "Adıyaman", "Malatya", "Elazığ", "Bingöl", "Muş"],
+            "Düzce": ["Sakarya", "Bolu", "Zonguldak"],
+            "Edirne": ["Kırklareli", "Tekirdağ"],
+            "Elazığ": ["Bingöl", "Muş", "Diyarbakır", "Malatya", "Tunceli", "Bingöl"],
+            "Erzincan": ["Erzurum", "Bayburt", "Gümüşhane", "Giresun", "Sivas", "Tunceli", "Bingöl", "Malatya"],
+            "Erzurum": ["Kars", "Ağrı", "Muş", "Bingöl", "Erzincan", "Bayburt", "Rize", "Artvin", "Ardahan"],
+            "Eskişehir": ["Bilecik", "Kütahya", "Afyonkarahisar", "Konya", "Ankara", "Bolu"],
+            "Gaziantep": ["Kilis", "Hatay", "Osmaniye", "Kahramanmaraş", "Adıyaman", "Şanlıurfa"],
+            "Giresun": ["Ordu", "Sivas", "Erzincan", "Gümüşhane", "Trabzon"],
+            "Gümüşhane": ["Trabzon", "Bayburt", "Erzincan", "Giresun"],
+            "Hakkari": ["Van", "Şırnak"],
+            "Hatay": ["Adana", "Osmaniye", "Gaziantep", "Kilis"],
+            "Iğdır": ["Ağrı", "Kars", "Ardahan"],
+            "Isparta": ["Afyonkarahisar", "Konya", "Antalya", "Burdur"],
+            "İstanbul": ["Tekirdağ", "Kocaeli"],
+            "İzmir": ["Manisa", "Aydın", "Balıkesir"],
+            "Kahramanmaraş": ["Adana", "Osmaniye", "Gaziantep", "Adıyaman", "Malatya", "Sivas", "Kayseri"],
+            "Karabük": ["Bartın", "Kastamonu", "Çankırı", "Bolu", "Zonguldak"],
+            "Karaman": ["Konya", "Mersin", "Antalya", "Niğde"],
+            "Kars": ["Ardahan", "Erzurum", "Ağrı", "Iğdır"],
+            "Kastamonu": ["Bartın", "Karabük", "Çankırı", "Çorum", "Sinop", "Samsun"],
+            "Kayseri": ["Nevşehir", "Niğde", "Adana", "Kahramanmaraş", "Sivas", "Yozgat", "Mersin"],
+            "Kilis": ["Gaziantep", "Hatay"],
+            "Kırıkkale": ["Ankara", "Çankırı", "Çorum", "Yozgat", "Kırşehir", "Aksaray"],
+            "Kırklareli": ["Edirne", "Tekirdağ"],
+            "Kırşehir": ["Aksaray", "Nevşehir", "Kayseri", "Yozgat", "Kırıkkale", "Ankara"],
+            "Kocaeli": ["İstanbul", "Sakarya", "Bursa", "Yalova"],
+            "Konya": ["Ankara", "Aksaray", "Niğde", "Karaman", "Antalya", "Isparta", "Afyonkarahisar", "Mersin", "Eskişehir"],
+            "Kütahya": ["Bursa", "Balıkesir", "Manisa", "Uşak", "Afyonkarahisar", "Eskişehir", "Bilecik"],
+            "Malatya": ["Erzincan", "Erzurum", "Bingöl", "Elazığ", "Adıyaman", "Kahramanmaraş", "Sivas"],
+            "Manisa": ["İzmir", "Aydın", "Denizli", "Uşak", "Kütahya", "Balıkesir"],
+            "Mardin": ["Şırnak", "Batman", "Diyarbakır", "Şanlıurfa"],
+            "Mersin": ["Adana", "Karaman", "Antalya", "Niğde"],
+            "Muğla": ["Antalya", "Burdur", "Denizli", "Aydın"],
+            "Muş": ["Ağrı", "Erzurum", "Bingöl", "Diyarbakır", "Batman", "Bitlis", "Van"],
+            "Nevşehir": ["Aksaray", "Kırşehir", "Yozgat", "Kayseri", "Niğde"],
+            "Niğde": ["Aksaray", "Nevşehir", "Kayseri", "Adana", "Mersin", "Konya"],
+            "Ordu": ["Giresun", "Sivas", "Tokat", "Samsun"],
+            "Osmaniye": ["Hatay", "Gaziantep", "Kahramanmaraş", "Adana"],
+            "Rize": ["Trabzon", "Bayburt", "Erzurum", "Artvin"],
+            "Sakarya": ["Bolu", "Bilecik", "Bursa", "Kocaeli", "Düzce"],
+            "Samsun": ["Sinop", "Çorum", "Amasya", "Tokat", "Ordu"],
+            "Siirt": ["Batman", "Bitlis", "Van", "Şırnak"],
+            "Sinop": ["Kastamonu", "Çorum", "Samsun"],
+            "Sivas": ["Kayseri", "Yozgat", "Çorum", "Amasya", "Tokat", "Ordu", "Giresun", "Erzincan", "Malatya", "Kahramanmaraş"],
+            "Şanlıurfa": ["Gaziantep", "Adıyaman", "Diyarbakır", "Mardin"],
+            "Şırnak": ["Hakkari", "Siirt", "Mardin"],
+            "Tekirdağ": ["İstanbul", "Kırklareli", "Edirne", "Çanakkale"],
+            "Tokat": ["Amasya", "Samsun", "Ordu", "Sivas", "Yozgat"],
+            "Trabzon": ["Rize", "Bayburt", "Gümüşhane", "Giresun"],
+            "Tunceli": ["Erzincan", "Bingöl", "Elazığ"],
+            "Uşak": ["Kütahya", "Afyonkarahisar", "Denizli", "Manisa"],
+            "Van": ["Ağrı", "Bitlis", "Muş", "Siirt", "Hakkari"],
+            "Yalova": ["İstanbul", "Kocaeli", "Bursa"],
+            "Yozgat": ["Ankara", "Kırıkkale", "Kırşehir", "Nevşehir", "Kayseri", "Sivas", "Çorum", "Tokat"],
+            "Zonguldak": ["Düzce", "Bolu", "Karabük", "Bartın"]
+        };
+
+        // Global variables
+        let socket;
+        let currentPlayer = null;
+        let gameState = null;
+        let svg, g, projection, path;
+        let turkeyData = null;
+        let selectedProvince = null;
+        let allPlayers = []; // Store all created players for switching
+        let highlightedPlayer = null; // Hangi oyuncunun saldırabilir illeri gösteriliyor
+
+        // Game settings
+        let gameSettings = {
+            neutralAttackRate: 90, // Tarafsız ile saldırı kazanma oranı (%)
+            enemyAttackRate: 70    // Düşman ile saldırı kazanma oranı (%)
+        };
+
+        // Oyuncunun bir ile saldırıp saldıramayacağını kontrol et
+        function canPlayerAttackProvince(playerId, targetProvince) {
+            if (!gameState || !currentPlayer) return false;
+
+            const player = gameState.players.find(p => p.id === playerId);
+            if (!player || player.provinces === 0) return false;
+
+            // Oyuncunun sahip olduğu iller
+            const ownedProvinces = [];
+            for (const [province, owner] of Object.entries(gameState.provinces)) {
+                if (owner === playerId) {
+                    ownedProvinces.push(province);
+                }
+            }
+
+            // Herhangi bir sahip olunan ile komşu mu?
+            for (const ownedProvince of ownedProvinces) {
+                const adjacentProvinces = PROVINCE_ADJACENCY[ownedProvince] || [];
+                if (adjacentProvinces.includes(targetProvince)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeSocket();
+            setupEventListeners();
+            loadTurkeyMap();
+            updateCurrentPlayerUI(); // Başlangıç durumu
+        });
+
+        // Socket.IO setup
+        function initializeSocket() {
+            socket = io();
+
+            socket.on('connect', () => {
+                console.log('Sunucuya bağlanıldı');
+                showToast('Oyun sunucusuna bağlanıldı', 'success');
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Sunucu bağlantısı kesildi');
+                showToast('Sunucu bağlantısı kesildi', 'error');
+            });
+
+            socket.on('gameStateUpdate', (data) => {
+                console.log('Oyun durumu güncellendi:', data);
+                gameState = data;
+                updateUI();
+                updateMap();
+            });
+
+            socket.on('battleResult', (result) => {
+                console.log('Savaş sonucu:', result);
+                showBattleResult(result);
+            });
+        }
+
+        // Savaş sonucunu göster
+        function showBattleResult(result) {
+            const message = result.message;
+            const toastType = result.success ? 'success' : 'error';
+            showToast(message, toastType);
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            // Join game modal
+            document.getElementById('joinGameBtn').addEventListener('click', joinGame);
+            document.getElementById('playerNameInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    joinGame();
+                }
+            });
+
+            // Province search
+            document.getElementById('provinceSearch').addEventListener('input', function (e) {
+                searchProvince(e.target.value);
+            });
+        }
+
+        // Load and render Turkey map
+        async function loadTurkeyMap() {
+            try {
+                const response = await fetch('/tr-cities.json');
+                turkeyData = await response.json();
+                console.log('Türkiye verileri yükendi:', turkeyData);
+                renderMap();
+            } catch (error) {
+                console.error('Türkiye haritası yükleme hatası:', error);
+                showToast('Harita verileri yükleme hatası', 'error');
+            }
+        }
+
+        function renderMap() {
+            const container = document.getElementById('map-container');
+            container.innerHTML = '';
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            projection = d3.geoMercator()
+                .fitSize([width - 40, height - 40], turkeyData);
+
+            path = d3.geoPath().projection(projection);
+
+            svg = d3.select('#map-container')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            g = svg.append('g');
+
+            // Add zoom behavior
+            currentZoom = d3.zoom()
+                .scaleExtent([0.5, 8])
+                .on('zoom', () => {
+                    g.attr('transform', d3.event.transform);
+                });
+
+            svg.call(currentZoom);
+
+            // Draw provinces
+            g.selectAll('path')
+                .data(turkeyData.features)
+                .enter()
+                .append('path')
+                .attr('d', path)
+                .attr('class', 'province-path')
+                .attr('fill', '#e5e7eb')
+                .attr('stroke', '#374151')
+                .attr('stroke-width', 0.5)
+                .on('click', function (d) {
+                    onProvinceClick(d.properties.name);
+                })
+                .on('mouseover', function (d) {
+                    showTooltip(d3.event, d.properties.name);
+                })
+                .on('mouseout', function () {
+                    hideTooltip();
+                });
+
+            // Add province labels for major cities
+            g.selectAll('text')
+                .data(turkeyData.features.filter(f =>
+                    ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana'].includes(f.properties.name)
+                ))
+                .enter()
+                .append('text')
+                .attr('x', d => path.centroid(d)[0])
+                .attr('y', d => path.centroid(d)[1])
+                .attr('text-anchor', 'middle')
+                .attr('font-size', '10px')
+                .attr('fill', '#374151')
+                .attr('pointer-events', 'none')
+                .text(d => d.properties.name);
+        }
+
+        // Update map colors based on game state
+        function updateMap() {
+            if (!svg || !gameState) return;
+
+            g.selectAll('path')
+                .attr('fill', function (d) {
+                    const provinceName = d.properties.name;
+                    const owner = gameState.provinces[provinceName];
+
+                    if (!owner) {
+                        return '#e5e7eb'; // Neutral color
+                    }
+
+                    const player = gameState.players.find(p => p.id === owner);
+                    return player ? player.color : '#e5e7eb';
+                })
+                .attr('opacity', function (d) {
+                    const provinceName = d.properties.name;
+
+                    // Eğer vurgulanmış oyuncu varsa, onun görselini göster
+                    const playerToHighlight = highlightedPlayer || currentPlayer;
+
+                    // Eğer oyuncu seçili değilse veya oyuncunun ili yoksa normal opasiti
+                    if (!playerToHighlight) return 1;
+
+                    const playerData = gameState.players.find(p => p.id === playerToHighlight.id);
+                    if (!playerData || playerData.provinces === 0) return 1;
+
+                    // Oyuncunun kendi ili ise normal
+                    const owner = gameState.provinces[provinceName];
+                    if (owner === playerToHighlight.id) return 1;
+
+                    // Saldırılabilir il mi kontrol et
+                    if (canPlayerAttackProvince(playerToHighlight.id, provinceName)) {
+                        return 1; // Saldırılabilir iller normal opasiti
+                    }
+
+                    return 0.3; // Saldırılamayan iller solduk
+                })
+                .attr('stroke-width', function (d) {
+                    const provinceName = d.properties.name;
+
+                    // Eğer vurgulanmış oyuncu varsa, onun görselini göster
+                    const playerToHighlight = highlightedPlayer || currentPlayer;
+
+                    if (!playerToHighlight) return 0.5;
+
+                    const playerData = gameState.players.find(p => p.id === playerToHighlight.id);
+                    if (!playerData || playerData.provinces === 0) return 0.5;
+
+                    // Saldırılabilir iller için kırmızı çerçeve
+                    if (canPlayerAttackProvince(playerToHighlight.id, provinceName)) {
+                        const owner = gameState.provinces[provinceName];
+                        if (owner !== playerToHighlight.id) {
+                            return 2;
+                        }
+                    }
+
+                    return 0.5;
+                })
+                .attr('stroke', function (d) {
+                    const provinceName = d.properties.name;
+
+                    // Eğer vurgulanmış oyuncu varsa, onun görselini göster
+                    const playerToHighlight = highlightedPlayer || currentPlayer;
+
+                    if (!playerToHighlight) return '#374151';
+
+                    const playerData = gameState.players.find(p => p.id === playerToHighlight.id);
+                    if (!playerData || playerData.provinces === 0) return '#374151';
+
+                    // Saldırılabilir iller için kırmızı çerçeve
+                    if (canPlayerAttackProvince(playerToHighlight.id, provinceName)) {
+                        const owner = gameState.provinces[provinceName];
+                        if (owner !== playerToHighlight.id) {
+                            return '#ef4444'; // Kırmızı
+                        }
+                    }
+
+                    return '#374151';
+                });
+        }
+
+        // Province click handler
+        function onProvinceClick(provinceName) {
+            if (!currentPlayer) {
+                showToast('Lütfen önce oyuna katılın', 'error');
+                return;
+            }
+
+            // Kendi iline tıkladıysa bilgi göster
+            const owner = gameState?.provinces[provinceName];
+            if (owner === currentPlayer.id) {
+                showToast(`${provinceName} zaten sizin`, 'info');
+                return;
+            }
+
+            // Komşu il mi kontrol et
+            if (!canPlayerAttackProvince(currentPlayer.id, provinceName)) {
+                showToast(`${provinceName}'e saldıramazsınız. Sadece komşu illere saldırabilirsiniz.`, 'error');
+                return;
+            }
+
+            selectedProvince = provinceName;
+
+            // Custom saldırı onay modalını göster
+            showAttackConfirm(provinceName, owner);
+        }
+
+        // Attack a province
+        async function attackProvince(provinceName) {
+            if (!currentPlayer) return;
+
+            try {
+                document.body.classList.add('loading');
+
+                const response = await fetch('/attack', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        playerId: currentPlayer.id,
+                        targetProvince: provinceName
+                    }),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(result.battleResult.message, result.battleResult.success ? 'success' : 'error');
+                } else {
+                    showToast(result.error || 'Saldırı başarısız', 'error');
+                }
+            } catch (error) {
+                console.error('İle saldırı hatası:', error);
+                showToast('İle saldırı hatası', 'error');
+            } finally {
+                document.body.classList.remove('loading');
+            }
+        }
+
+        // Join game
+        async function joinGame() {
+            const nameInput = document.getElementById('playerNameInput');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showToast('Lütfen isminizi girin', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/join', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name }),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Sadece oyuncuyu oyun durumuna ekle, seçme işlemi oyuncu listesinden yapılacak
+                    document.getElementById('joinModal').style.display = 'none';
+                    showToast(`Hoşgeldin, ${name}! Oyuncu listesinden kendini seçebilirsin.`, 'success');
+                } else {
+                    showToast(result.error || 'Oyuna katılma başarısız', 'error');
+                }
+            } catch (error) {
+                console.error('Oyuna katılma hatası:', error);
+                showToast('Oyuna katılma hatası', 'error');
+            }
+        }
+
+        // Update UI elements
+        function updateUI() {
+            updatePlayersList();
+            updateLeaderboard();
+            updateGameHistory();
+            updateCurrentPlayerUI();
+        }
+
+        function updateCurrentPlayerUI() {
+            if (!currentPlayer) {
+                document.getElementById('currentPlayerName').textContent = 'Oyuncu seçmediniz';
+                document.getElementById('playerColorIndicator').style.backgroundColor = '#9ca3af'; // Gray color
+                document.getElementById('playerAvatar').textContent = '?';
+                document.getElementById('playerAvatar').style.backgroundColor = '#9ca3af';
+                document.getElementById('currentPlayerProvinces').textContent = '0';
+                return;
+            }
+
+            document.getElementById('currentPlayerName').textContent = currentPlayer.name;
+            document.getElementById('playerColorIndicator').style.backgroundColor = currentPlayer.color;
+            document.getElementById('playerAvatar').textContent = currentPlayer.name.charAt(0).toUpperCase();
+            document.getElementById('playerAvatar').style.backgroundColor = currentPlayer.color;
+
+            if (gameState) {
+                const player = gameState.players.find(p => p.id === currentPlayer.id);
+                if (player) {
+                    document.getElementById('currentPlayerProvinces').textContent = player.provinces;
+                }
+            }
+        }
+
+        function updatePlayersList() {
+            if (!gameState) return;
+
+            const container = document.getElementById('playersList');
+            container.innerHTML = '';
+
+            gameState.players.forEach(player => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between rounded-lg px-2 py-2 cursor-pointer transition-colors ${currentPlayer && currentPlayer.id === player.id
+                    ? 'bg-primary/20 hover:bg-primary/30 border-2 border-primary'
+                    : 'hover:bg-gray-100 dark:hover:bg-gray-800/50 border-2 border-transparent'
+                    }`;
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="h-4 w-4 rounded-full" style="background-color: ${player.color};"></div>
+                        <p class="font-medium text-gray-800 dark:text-gray-200">${player.name}</p>
+                        ${currentPlayer && currentPlayer.id === player.id
+                        ? '<span class="text-xs text-primary font-medium">(Seçili)</span>'
+                        : ''
+                    }
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">${player.provinces} İl</p>
+                `;
+
+                // Add click handler for player selection
+                div.addEventListener('click', () => {
+                    // Eğer aynı oyuncuya tekrar tıklanırsa seçimi kaldır
+                    if (currentPlayer && currentPlayer.id === player.id) {
+                        currentPlayer = null;
+                        highlightedPlayer = null;
+                        showToast(`${player.name} seçimi kaldırıldı`, 'info');
+                        updateCurrentPlayerUI();
+                    } else {
+                        // Yeni oyuncuyu seç
+                        currentPlayer = player;
+                        highlightedPlayer = player; // Aynı zamanda vurgulamayı da ayarla
+                        showToast(`${player.name} oyuncusu seçildi`, 'success');
+                        updateCurrentPlayerUI();
+                    }
+
+                    // Oyuncu listesini ve haritayı güncelle
+                    updatePlayersList();
+                    updateMap();
+                });
+
+                container.appendChild(div);
+            });
+        }
+
+        function updateLeaderboard() {
+            if (!gameState) return;
+
+            const container = document.getElementById('leaderboard');
+            container.innerHTML = '';
+
+            gameState.leaderboard.slice(0, 5).forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50';
+                div.innerHTML = `
+                    <p class="font-medium text-gray-800 dark:text-gray-200">${index + 1}. ${player.name}</p>
+                    <p class="font-bold text-primary">${player.provinces}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateGameHistory() {
+            if (!gameState) return;
+
+            const container = document.getElementById('gameHistory');
+            container.innerHTML = '';
+
+            gameState.gameHistory.slice(-10).reverse().forEach(event => {
+                const div = document.createElement('div');
+                div.className = 'flex items-start gap-3';
+
+                let iconClass = 'swords';
+                let iconColor = 'text-red-500';
+
+                if (event.type === 'join') {
+                    iconClass = 'person_add';
+                    iconColor = 'text-green-500';
+                } else if (event.type === 'conquest') {
+                    iconClass = 'flag';
+                    iconColor = 'text-blue-500';
+                } else if (event.type === 'defense') {
+                    iconClass = 'security';
+                    iconColor = 'text-yellow-500';
+                }
+
+                div.innerHTML = `
+                    <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-800 ${iconColor}">
+                        <span class="material-symbols-outlined text-sm">${iconClass}</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-800 dark:text-gray-200">${event.message}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">${new Date(event.timestamp).toLocaleTimeString()}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Utility functions
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showTooltip(event, provinceName) {
+            const tooltip = document.getElementById('tooltip');
+            const owner = gameState?.provinces[provinceName];
+            let ownerName = 'Tarafsız';
+
+            if (owner && gameState) {
+                const player = gameState.players.find(p => p.id === owner);
+                if (player) {
+                    ownerName = player.name;
+                }
+            }
+
+            tooltip.innerHTML = `
+                <strong>${provinceName}</strong><br>
+                Sahibi: ${ownerName}
+            `;
+
+            tooltip.style.left = event.pageX + 10 + 'px';
+            tooltip.style.top = event.pageY + 10 + 'px';
+            tooltip.style.opacity = '1';
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').style.opacity = '0';
+        }
+
+        function searchProvince(query) {
+            if (!query || !svg) return;
+
+            g.selectAll('path')
+                .attr('stroke', '#374151')
+                .attr('stroke-width', 0.5);
+
+            if (query.length > 1) {
+                g.selectAll('path')
+                    .filter(d => d.properties.name.toLowerCase().includes(query.toLowerCase()))
+                    .attr('stroke', '#1173d4')
+                    .attr('stroke-width', 2);
+            }
+        }
+
+        // Map zoom functions
+        let currentZoom = null;
+
+        function resetZoom() {
+            if (!svg || !currentZoom) return;
+
+            svg.transition().duration(500).call(
+                currentZoom.transform,
+                d3.zoomIdentity
+            );
+        }
+
+        // Game functions
+        async function resetGame() {
+            if (confirm('Oyunu sıfırlamak istediğinizden emin misiniz? Bu tüm oyuncuları ve ilerlemeyi temizleyecek.')) {
+                try {
+                    const response = await fetch('/reset', { method: 'POST' });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast('Oyun başarıyla sıfırlandı', 'success');
+                        currentPlayer = null;
+                        highlightedPlayer = null; // Vurgulamayı temizle
+                        updateCurrentPlayerUI(); // UI'yı güncelle
+                        // Modalı otomatik açma, kullanıcı isterse açar
+                    }
+                } catch (error) {
+                    console.error('Oyunu sıfırlama hatası:', error);
+                    showToast('Oyunu sıfırlama hatası', 'error');
+                }
+            }
+        }
+
+        function showRules() {
+            alert(`
+Türkiye'yi Fethet - Oyun Kuralları:
+
+1. İsminizle oyuna katılın ve rastgele bir başlangıç ili alın
+2. Herhangi bir ile tıklayarak saldırın
+3. Saldırı başarı oranı: Saldıran %60, savunan %40
+4. Sadece en az bir iliniz varsa saldırabilirsiniz
+5. Amaç: Mümkün olduğunca çok il fethetmek
+6. Canlı güncellemeler tüm oyuncu eylemlerini gösterir
+7. Sıralamanızı görmek için lider tahtasını kontrol edin
+
+İyi şanslar, fatih!
+            `);
+        }
+
+        function showLeaderboard() {
+            // Modal açabilir veya lider tahtası sayfasına yönlendirebilir
+            if (gameState && gameState.leaderboard.length > 0) {
+                const leaderText = gameState.leaderboard
+                    .slice(0, 10)
+                    .map((player, index) => `${index + 1}. ${player.name} - ${player.provinces} il`)
+                    .join('\n');
+
+                alert('Mevcut Lider Tahtası:\n\n' + leaderText);
+            } else {
+                alert('Henüz oyunda oyuncu yok!');
+            }
+        }
+
+        // Window resize handler
+        window.addEventListener('resize', function () {
+            if (turkeyData) {
+                renderMap();
+                updateMap();
+            }
+        });
+
+        // Player switching functions
+        function showPlayerSwitcher() {
+            if (!gameState || gameState.players.length === 0) {
+                showToast('Henüz oyunda oyuncu yok!', 'error');
+                return;
+            }
+
+            updatePlayerSwitcherList();
+            document.getElementById('playerSwitcherModal').style.display = 'flex';
+        }
+
+        function hidePlayerSwitcher() {
+            document.getElementById('playerSwitcherModal').style.display = 'none';
+        }
+
+        function updatePlayerSwitcherList() {
+            const container = document.getElementById('playerSwitcherList');
+            container.innerHTML = '';
+
+            if (!gameState || !gameState.players) return;
+
+            gameState.players.forEach(player => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition-colors ${currentPlayer && currentPlayer.id === player.id
+                    ? 'border-primary bg-primary/10'
+                    : 'border-gray-300 dark:border-gray-600 hover:border-primary/50'
+                    }`;
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="h-4 w-4 rounded-full" style="background-color: ${player.color};"></div>
+                        <div>
+                            <p class="font-medium text-gray-800 dark:text-gray-200">${player.name}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">${player.provinces} il</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="deletePlayer('${player.id}', '${player.name}', ${player.provinces})" class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-sm rounded-lg transition-colors">
+                            Sil
+                        </button>
+                        <div class="text-primary font-medium text-sm">
+                            ${currentPlayer && currentPlayer.id === player.id ? 'Mevcut' : 'Değiştir'}
+                        </div>
+                    </div>
+                `;
+
+                if (!currentPlayer || currentPlayer.id !== player.id) {
+                    div.addEventListener('click', () => switchToPlayer(player));
+                }
+
+                container.appendChild(div);
+            });
+        }
+
+        function switchToPlayer(player) {
+            // Bu fonksiyon artık kullanılmıyor - oyuncu seçimi updatePlayersList içinde yapılıyor
+            console.log('switchToPlayer deprecated - use player list selection');
+        }
+
+        function addNewPlayer() {
+            hidePlayerSwitcher();
+            showJoinModal();
+        }
+
+        // Oyuna katıl modalını göster
+        function showJoinModal() {
+            document.getElementById('playerNameInput').value = '';
+            document.getElementById('joinModal').style.display = 'flex';
+        }
+
+        // Oyuna katıl modalını gizle
+        function hideJoinModal() {
+            document.getElementById('joinModal').style.display = 'none';
+        }
+
+        // Oyuncu silme fonksiyonu
+        async function deletePlayer(playerId, playerName, provinceCount) {
+            const confirmMessage = `${playerName} oyuncusunu silmek istediğinizden emin misiniz?
+
+Bu oyuncu ${provinceCount} ile sahip.
+
+Oyuncu silinirse tüm illeri tarafsız hale gelecek.`;
+
+            if (confirm(confirmMessage)) {
+                try {
+                    const response = await fetch('/delete-player', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ playerId }),
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast(`${playerName} oyuncusu silindi`, 'success');
+
+                        // Eğer silinen oyuncu mevcut oyuncu ise, mevcut oyuncuyu sıfırla
+                        if (currentPlayer && currentPlayer.id === playerId) {
+                            currentPlayer = null;
+                            updateCurrentPlayerUI(); // UI'yı güncelle
+                        }
+
+                        // Eğer silinen oyuncu vurgulanan oyuncu ise, vurgulamayı temizle
+                        if (highlightedPlayer && highlightedPlayer.id === playerId) {
+                            highlightedPlayer = null;
+                        }
+
+                        // Yerel oyuncular listesinden kaldır
+                        allPlayers = allPlayers.filter(p => p.id !== playerId);
+
+                        // Player switcher listesini güncelle
+                        updatePlayerSwitcherList();
+
+                        // Oyuncu listesini ve haritayı güncelle
+                        updatePlayersList();
+                        updateMap();
+                    } else {
+                        showToast(result.error || 'Oyuncu silme başarısız', 'error');
+                    }
+                } catch (error) {
+                    console.error('Oyuncu silme hatası:', error);
+                    showToast('Oyuncu silme hatası', 'error');
+                }
+            }
+        }
+
+        // Player Management Modal Functions
+        function showPlayerManagement() {
+            if (!gameState || gameState.players.length === 0) {
+                showToast('Henüz oyunda oyuncu yok!', 'error');
+                return;
+            }
+
+            updatePlayerManagementTable();
+            document.getElementById('playerManagementModal').style.display = 'flex';
+        }
+
+        function hidePlayerManagement() {
+            document.getElementById('playerManagementModal').style.display = 'none';
+        }
+
+        function updatePlayerManagementTable() {
+            const container = document.getElementById('playerManagementTable');
+            const totalCount = document.getElementById('totalPlayersCount');
+
+            container.innerHTML = '';
+
+            if (!gameState || !gameState.players) {
+                totalCount.textContent = '0';
+                return;
+            }
+
+            totalCount.textContent = gameState.players.length;
+
+            gameState.players.forEach(player => {
+                const isCurrentPlayer = currentPlayer && currentPlayer.id === player.id;
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 dark:hover:bg-gray-800/50';
+
+                row.innerHTML = `
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                            <div class="h-4 w-4 rounded-full" style="background-color: ${player.color};"></div>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">${player.name}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">ID: ${player.id.substring(0, 8)}...</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-semibold text-gray-900 dark:text-white">${player.provinces}</span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">il</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${isCurrentPlayer ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400' :
+                        'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                    }">
+                            ${isCurrentPlayer ? 'Aktif' : 'Pasif'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="editPlayerName('${player.id}', '${player.name}')" 
+                                class="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-lg transition-colors" 
+                                title="İsim Düzenle">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="deletePlayerFromManagement('${player.id}', '${player.name}', ${player.provinces})" 
+                                class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white text-sm rounded-lg transition-colors" 
+                                title="Oyuncuyu Sil">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                container.appendChild(row);
+            });
+        }
+
+        async function editPlayerName(playerId, currentName) {
+            const newName = prompt(`${currentName} oyuncusunun yeni ismini girin:`, currentName);
+
+            if (newName && newName.trim() !== '' && newName.trim() !== currentName) {
+                // Aynı ismin başka bir oyuncu tarafından kullanılıp kullanılmadığını kontrol et
+                const existingPlayer = gameState.players.find(p => p.id !== playerId && p.name.toLowerCase() === newName.trim().toLowerCase());
+
+                if (existingPlayer) {
+                    showToast('Bu isim zaten başka bir oyuncu tarafından kullanılıyor!', 'error');
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/update-player-name', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            playerId: playerId,
+                            newName: newName.trim()
+                        }),
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast(`Oyuncu ismi ${result.player.name} olarak güncellendi`, 'success');
+
+                        // Tablo güncelleniyor
+                        updatePlayerManagementTable();
+
+                        // Eğer güncellenecek oyuncu mevcut oyuncu ise, mevcut oyuncu bilgilerini güncelle
+                        if (currentPlayer && currentPlayer.id === playerId) {
+                            currentPlayer.name = result.player.name;
+                            updateCurrentPlayerUI();
+                        }
+
+                        // Oyuncu listesini ve haritayı güncelle
+                        updatePlayersList();
+                        updateMap();
+                    } else {
+                        showToast(result.error || 'İsim güncelleme başarısız', 'error');
+                    }
+                } catch (error) {
+                    console.error('İsim güncelleme hatası:', error);
+                    showToast('İsim güncelleme hatası', 'error');
+                }
+            }
+        }
+
+        function deletePlayerFromManagement(playerId, playerName, provinceCount) {
+            deletePlayer(playerId, playerName, provinceCount).then(() => {
+                // Tablo güncelleniyor
+                updatePlayerManagementTable();
+            });
+        }
+
+        // Custom Modal Functions
+        let pendingAttackData = null;
+
+        function showAttackConfirm(targetProvince, currentOwner) {
+            const ownerName = currentOwner ? gameState.players.find(p => p.id === currentOwner)?.name || 'Bilinmeyen' : 'Tarafsız';
+
+            // Saldırı mesajını ayarla
+            const message = currentOwner
+                ? `${targetProvince} iline ${ownerName} oyuncusuna karşı saldırmak istediğinizden emin misiniz?`
+                : `${targetProvince} tarafsız iline saldırmak istediğinizden emin misiniz?`;
+
+            document.getElementById('attackConfirmMessage').textContent = message;
+
+            // Kazanma oranlarını mevcut ayarlardan göster
+            const winRate = currentOwner ? gameSettings.enemyAttackRate : gameSettings.neutralAttackRate;
+            const loseRate = 100 - winRate;
+            const odds = `%${winRate} kazanma, %${loseRate} kaybetme şansı`;
+            document.getElementById('attackOdds').textContent = odds;
+
+            // Saldırı verilerini sakla
+            pendingAttackData = { targetProvince, currentOwner };
+
+            // Modalı göster
+            document.getElementById('attackConfirmModal').style.display = 'flex';
+        }
+
+        function hideAttackConfirm() {
+            document.getElementById('attackConfirmModal').style.display = 'none';
+            pendingAttackData = null;
+        }
+
+        function confirmAttack() {
+            if (pendingAttackData && currentPlayer) {
+                attackProvince(pendingAttackData.targetProvince);
+                hideAttackConfirm();
+            }
+        }
+
+        function showRules() {
+            document.getElementById('rulesModal').style.display = 'flex';
+        }
+
+        function hideRules() {
+            document.getElementById('rulesModal').style.display = 'none';
+        }
+
+        function showLeaderboard() {
+            updateLeaderboardModal();
+            document.getElementById('leaderboardModal').style.display = 'flex';
+        }
+
+        function hideLeaderboard() {
+            document.getElementById('leaderboardModal').style.display = 'none';
+        }
+
+        // Game Settings Functions
+        function showGameSettings() {
+            // Güncel ayarları slider'lara yansıt
+            document.getElementById('neutralAttackRate').value = gameSettings.neutralAttackRate;
+            document.getElementById('enemyAttackRate').value = gameSettings.enemyAttackRate;
+            document.getElementById('neutralRateDisplay').textContent = `%${gameSettings.neutralAttackRate}`;
+            document.getElementById('enemyRateDisplay').textContent = `%${gameSettings.enemyAttackRate}`;
+            document.getElementById('currentNeutralRate').textContent = `%${gameSettings.neutralAttackRate}`;
+            document.getElementById('currentEnemyRate').textContent = `%${gameSettings.enemyAttackRate}`;
+
+            document.getElementById('gameSettingsModal').style.display = 'flex';
+        }
+
+        function hideGameSettings() {
+            document.getElementById('gameSettingsModal').style.display = 'none';
+        }
+
+        function updateNeutralRateDisplay(value) {
+            document.getElementById('neutralRateDisplay').textContent = `%${value}`;
+        }
+
+        function updateEnemyRateDisplay(value) {
+            document.getElementById('enemyRateDisplay').textContent = `%${value}`;
+        }
+
+        function saveGameSettings() {
+            const neutralRate = parseInt(document.getElementById('neutralAttackRate').value);
+            const enemyRate = parseInt(document.getElementById('enemyAttackRate').value);
+
+            // Ayarları güncelle
+            gameSettings.neutralAttackRate = neutralRate;
+            gameSettings.enemyAttackRate = enemyRate;
+
+            // Görünümü güncelle
+            document.getElementById('currentNeutralRate').textContent = `%${neutralRate}`;
+            document.getElementById('currentEnemyRate').textContent = `%${enemyRate}`;
+
+            // Sunucuya ayarları gönder
+            sendGameSettingsToServer();
+
+            // Modalı kapat
+            hideGameSettings();
+
+            showToast('Oyun ayarları kaydedildi', 'success');
+        }
+
+        function resetGameSettings() {
+            // Sliders ve görünümü güncelle
+            document.getElementById('neutralAttackRate').value = 90;
+            document.getElementById('enemyAttackRate').value = 70;
+            document.getElementById('neutralRateDisplay').textContent = '%90';
+            document.getElementById('enemyRateDisplay').textContent = '%70';
+        }
+
+        async function sendGameSettingsToServer() {
+            try {
+                const response = await fetch('/update-game-settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        neutralAttackRate: gameSettings.neutralAttackRate,
+                        enemyAttackRate: gameSettings.enemyAttackRate
+                    }),
+                });
+
+                const result = await response.json();
+                if (!result.success) {
+                    console.error('Ayarlar güncellenemedi:', result.error);
+                }
+            } catch (error) {
+                console.error('Ayarlar gönderme hatası:', error);
+            }
+        }
+
+        function updateLeaderboardModal() {
+            const container = document.getElementById('leaderboardContent');
+            container.innerHTML = '';
+
+            if (!gameState || gameState.players.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500 dark:text-gray-400">Henüz oyunda oyuncu yok!</div>';
+                return;
+            }
+
+            gameState.leaderboard.slice(0, 15).forEach((player, index) => {
+                const isCurrentPlayer = currentPlayer && currentPlayer.id === player.id;
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-4 rounded-lg border ${isCurrentPlayer ? 'border-primary bg-primary/10' : 'border-gray-200 dark:border-gray-700'
+                    } ${index < 3 ? 'bg-gradient-to-r' : ''} ${index === 0 ? 'from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20' :
+                        index === 1 ? 'from-gray-50 to-gray-100 dark:from-gray-800/20 dark:to-gray-700/20' :
+                            index === 2 ? 'from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20' : ''
+                    }`;
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center justify-center w-8 h-8 rounded-full ${index === 0 ? 'bg-yellow-500 text-white' :
+                        index === 1 ? 'bg-gray-400 text-white' :
+                            index === 2 ? 'bg-orange-500 text-white' :
+                                'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                    } font-bold text-sm">
+                            ${index + 1}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="h-4 w-4 rounded-full" style="background-color: ${player.color};"></div>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">${player.name}</div>
+                                ${isCurrentPlayer ? '<div class="text-xs text-primary font-medium">Siz</div>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-lg text-gray-900 dark:text-white">${player.provinces}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">il</div>
+                    </div>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+
+</html>

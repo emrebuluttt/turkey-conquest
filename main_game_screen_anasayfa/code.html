@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Conquer Turkey - Start Game</title>
+  <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1173d4",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+          },
+          fontFamily: {
+            display: ["Space Grotesk"],
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings:
+        'FILL' 1,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+  <div class="flex h-screen w-full flex-col">
+    <div class="relative flex flex-1 items-center justify-center bg-cover bg-center"
+      style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBNzNiJsmA1GHFCxboJQ6YjK1T5wnBFwYGXmpx_cxCPjuUZ0GbRIZwqkxp4c9q6nmEj23pDfn7PAlgh0dOj6Gedc20yXIQ0vUa-aUXVt1jqgczW1RwwyFSdgQgQj9ghzIX0U7_oXuX9xQF4NKwcs_Qfi3sVmOcSjdeCYnlU95t-3MLzHwosalTGviwtkxToZvuug0uRIyne2q5Lm4h-M0MkTElRxnsBqXpvoikvv_l9TMcHj1KsAXdR9ARfEl0R3VhY8momGU70pEE");'>
+      <div class="absolute inset-0 bg-black/50"></div>
+      <div class="relative z-10 flex flex-col items-center text-center text-white">
+        <svg class="h-16 w-16 text-primary mb-4" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+        </svg>
+        <h1 class="text-5xl font-bold">Conquer Turkey</h1>
+        <p class="mt-2 text-lg text-gray-300">A game of strategy and conquest.</p>
+        <div class="mt-12 flex flex-col gap-4 w-64">
+          <button onclick="startNewGame()"
+            class="flex items-center justify-center gap-3 rounded-lg bg-primary py-3 px-6 text-lg font-bold text-white shadow-lg transition-transform hover:scale-105">
+            <span class="material-symbols-outlined">play_arrow</span>
+            <span>Start New Game</span>
+          </button>
+          <button onclick="continueGame()"
+            class="flex items-center justify-center gap-3 rounded-lg border-2 border-gray-400 bg-transparent py-3 px-6 text-lg font-bold text-gray-200 shadow-lg transition-transform hover:scale-105 hover:bg-gray-400/20">
+            <span class="material-symbols-outlined">history</span>
+            <span>Continue Game</span>
+          </button>
+        </div>
+        <div class="mt-16 flex gap-8">
+          <a class="text-sm font-medium text-gray-300 hover:text-primary dark:hover:text-primary"
+            href="/index.html">Game</a>
+          <a class="text-sm font-medium text-gray-300 hover:text-primary dark:hover:text-primary"
+            href="/main_game_screen_rules/code.html">Rules</a>
+          <a class="text-sm font-medium text-gray-300 hover:text-primary dark:hover:text-primary"
+            href="/main_game_screen_leaderboard/code.html">Leaderboard</a>
+        </div>
+      </div>
+      <div class="absolute top-6 right-6 flex items-center gap-4">
+        <button
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-900/50 text-gray-300 hover:bg-primary/30 hover:text-primary">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="h-10 w-10 rounded-full bg-cover bg-center"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAxhmx9iNOb5l3hTZL7q7pkR1Nb9JqOFEXeHZONhqPufskqqH8fIVRT5kiAuxy0hHGCjQbHyPgduEAzS88rQXKTNGC1UqpFCn1P8DVhexW_TaX-b8kx4nLiPBSpvnT-P5IucqYA58pNFnxaDu-_ZYMXKsiywrEsIpY-QgQR_0Y1KgEuZ6teHgmtOiSF5dE4YCeJ3wNnoqGRK-b_8F1ulV4NYyV9SsAyQHkxQWRA4Nb-325UnR9YJBpR8FUiiLe3ov9dtW07h_JLjLY");'>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function startNewGame() {
+      window.location.href = '/index.html';
+    }
+
+    function continueGame() {
+      // Check if there's an existing game state
+      fetch('/state')
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.gameState.players.length > 0) {
+            window.location.href = '/index.html';
+          } else {
+            alert('No existing game found. Starting a new game.');
+            window.location.href = '/index.html';
+          }
+        })
+        .catch(() => {
+          window.location.href = '/index.html';
+        });
+    }
+  </script>
+
+</body>
+
+</html>

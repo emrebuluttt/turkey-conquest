@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Conquer Turkey</title>
+  <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1173d4",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+          },
+          fontFamily: {
+            display: ["Space Grotesk"],
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings:
+        'FILL' 1,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+  <div class="flex h-screen w-full flex-col">
+    <header class="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 px-6 py-3">
+      <div class="flex items-center gap-4">
+        <svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+        </svg>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Conquer Turkey</h1>
+      </div>
+      <nav class="hidden items-center gap-6 md:flex">
+        <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+          href="#">Game</a>
+        <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+          href="#">Rules</a>
+        <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+          href="#">Leaderboard</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <button
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-primary/20 hover:text-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-primary/30 dark:hover:text-primary">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="h-10 w-10 rounded-full bg-cover bg-center"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAxhmx9iNOb5l3hTZL7q7pkR1Nb9JqOFEXeHZONhqPufskqqH8fIVRT5kiAuxy0hHGCjQbHyPgduEAzS88rQXKTNGC1UqpFCn1P8DVhexW_TaX-b8kx4nLiPBSpvnT-P5IucqYA58pNFnxaDu-_ZYMXKsiywrEsIpY-QgQR_0Y1KgEuZ6teHgmtOiSF5dE4YCeJ3wNnoqGRK-b_8F1ulV4NYyV9SsAyQHkxQWRA4Nb-325UnR9YJBpR8FUiiLe3ov9dtW07h_JLjLY");'>
+        </div>
+      </div>
+    </header>
+    <div class="flex flex-1 overflow-hidden">
+      <main class="flex-1 overflow-y-auto">
+        <div class="relative h-full min-h-[500px] w-full bg-cover bg-center"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBNzNiJsmA1GHFCxboJQ6YjK1T5wnBFwYGXmpx_cxCPjuUZ0GbRIZwqkxp4c9q6nmEj23pDfn7PAlgh0dOj6Gedc20yXIQ0vUa-aUXVt1jqgczW1RwwyFSdgQgQj9ghzIX0U7_oXuX9xQF4NKwcs_Qfi3sVmOcSjdeCYnlU95t-3MLzHwosalTGviwtkxToZvuug0uRIyne2q5Lm4h-M0MkTElRxnsBqXpvoikvv_l9TMcHj1KsAXdR9ARfEl0R3VhY8momGU70pEE");'>
+          <div class="absolute inset-0 bg-black/20"></div>
+          <div class="relative flex h-full flex-col justify-between p-4 sm:p-6">
+            <div class="relative w-full max-w-sm">
+              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <span class="material-symbols-outlined text-gray-400">search</span>
+              </div>
+              <input
+                class="w-full rounded-lg border-none bg-gray-900/50 py-2.5 pl-10 pr-4 text-white placeholder-gray-400 focus:ring-2 focus:ring-primary"
+                placeholder="Bir il ara" type="text" />
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <div class="flex flex-col rounded-lg bg-gray-900/50 shadow-lg">
+                <button
+                  class="flex h-10 w-10 items-center justify-center text-white transition-colors hover:bg-white/10 rounded-t-lg">
+                  <span class="material-symbols-outlined">add</span>
+                </button>
+                <button
+                  class="flex h-10 w-10 items-center justify-center text-white transition-colors hover:bg-white/10 rounded-b-lg">
+                  <span class="material-symbols-outlined">remove</span>
+                </button>
+              </div>
+              <button
+                class="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-900/50 text-white shadow-lg transition-colors hover:bg-white/10">
+                <span class="material-symbols-outlined">navigation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <aside class="flex w-[380px] flex-col border-l border-gray-200 dark:border-gray-800">
+        <div class="flex-1 overflow-y-auto p-4 space-y-6">
+          <div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white px-2 pb-2">Oyuncular</h3>
+            <div class="space-y-1">
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <div class="flex items-center gap-3">
+                  <div class="h-4 w-4 rounded-full" style="background-color: #ef4444;"></div>
+                  <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu A</p>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">12 İl</p>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <div class="flex items-center gap-3">
+                  <div class="h-4 w-4 rounded-full" style="background-color: #3b82f6;"></div>
+                  <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu B</p>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">8 İl</p>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <div class="flex items-center gap-3">
+                  <div class="h-4 w-4 rounded-full" style="background-color: #22c55e;"></div>
+                  <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu C</p>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400">5 İl</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white px-2 pb-2">Lider Tahtası</h3>
+            <div class="space-y-1">
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <p class="font-medium text-gray-800 dark:text-gray-200">1. Oyuncu A</p>
+                <p class="font-bold text-primary">12</p>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <p class="font-medium text-gray-800 dark:text-gray-200">2. Oyuncu B</p>
+                <p class="font-bold text-primary">8</p>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg px-2 py-2 hover:bg-gray-100 dark:hover:bg-gray-800/50">
+                <p class="font-medium text-gray-800 dark:text-gray-200">3. Oyuncu C</p>
+                <p class="font-bold text-primary">5</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-gray-200 dark:border-gray-800 p-4">
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white pb-3">Oyun Geçmişi</h3>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <div
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-500 dark:bg-red-500/20 dark:text-red-400">
+                <span class="material-symbols-outlined">swords</span>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu A, Oyuncu B'ye saldırdı</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Ankara Savaşı</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500 dark:bg-blue-500/20 dark:text-blue-400">
+                <span class="material-symbols-outlined">security</span>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu C İstanbul'u güçlendirdi</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">İstanbul'da hareket</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div
+                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-green-500/10 text-green-500 dark:bg-green-500/20 dark:text-green-400">
+                <span class="material-symbols-outlined">flag</span>
+              </div>
+              <div>
+                <p class="font-medium text-gray-800 dark:text-gray-200">Oyuncu B İzmir'i fethetti</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">İzmir Fethi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+</body>
+
+</html>

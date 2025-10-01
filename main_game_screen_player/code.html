@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Player Profile - Conquer Turkey</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#1173d4",
+              "background-light": "#f6f7f8",
+              "background-dark": "#101922",
+              "card-light": "#ffffff",
+              "card-dark": "#1a242e",
+            },
+            fontFamily: {
+              display: ["Space Grotesk"],
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              lg: "0.75rem",
+              xl: "1rem",
+              full: "9999px"
+            },
+          },
+        },
+      };
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24
+      }
+      .material-symbols-outlined.fill {
+        font-variation-settings:
+          'FILL' 1
+      }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="flex h-screen w-full flex-col">
+<header class="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 px-6 py-3">
+<div class="flex items-center gap-4">
+<svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+</svg>
+<h1 class="text-xl font-bold text-gray-900 dark:text-white">Conquer Turkey</h1>
+</div>
+<nav class="hidden items-center gap-6 md:flex">
+<a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary" href="#">Game</a>
+<a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary" href="#">Rules</a>
+<a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary" href="#">Leaderboard</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-primary/20 hover:text-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-primary/30 dark:hover:text-primary">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="relative">
+<button class="h-10 w-10 rounded-full bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/a-/AOh14Gj3V1_A9Zk8T4Jk3z_8QxJ9XyJ7R9L7c_Q8K3E=s96-c");'></button>
+<span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full border-2 border-background-light dark:border-background-dark bg-green-500"></span>
+</div>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto p-6 lg:p-8">
+<div class="mx-auto max-w-6xl">
+<div class="flex flex-col items-center gap-6 md:flex-row md:items-start">
+<div class="flex flex-col items-center">
+<div class="relative">
+<img alt="Player Avatar" class="h-32 w-32 rounded-full border-4 border-card-light dark:border-card-dark object-cover shadow-lg" src="https://lh3.googleusercontent.com/a-/AOh14Gj3V1_A9Zk8T4Jk3z_8QxJ9XyJ7R9L7c_Q8K3E=s96-c"/>
+<button class="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white hover:bg-primary/90">
+<span class="material-symbols-outlined text-base">edit</span>
+</button>
+</div>
+<h2 class="mt-4 text-2xl font-bold text-gray-900 dark:text-white">PlayerX</h2>
+<p class="text-sm text-gray-500 dark:text-gray-400">Joined May 2023</p>
+</div>
+<div class="flex-1">
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+<div class="rounded-xl bg-card-light p-5 dark:bg-card-dark">
+<div class="flex items-center gap-4">
+<div class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined">military_tech</span>
+</div>
+<div>
+<p class="text-sm text-gray-500 dark:text-gray-400">Rank</p>
+<p class="text-xl font-bold text-gray-900 dark:text-white">#12</p>
+</div>
+</div>
+</div>
+<div class="rounded-xl bg-card-light p-5 dark:bg-card-dark">
+<div class="flex items-center gap-4">
+<div class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-500/10 text-green-500">
+<span class="material-symbols-outlined">flag</span>
+</div>
+<div>
+<p class="text-sm text-gray-500 dark:text-gray-400">Provinces</p>
+<p class="text-xl font-bold text-gray-900 dark:text-white">25</p>
+</div>
+</div>
+</div>
+<div class="rounded-xl bg-card-light p-5 dark:bg-card-dark">
+<div class="flex items-center gap-4">
+<div class="flex h-12 w-12 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
+<span class="material-symbols-outlined">swords</span>
+</div>
+<div>
+<p class="text-sm text-gray-500 dark:text-gray-400">Victories</p>
+<p class="text-xl font-bold text-gray-900 dark:text-white">152</p>
+</div>
+</div>
+</div>
+<div class="rounded-xl bg-card-light p-5 dark:bg-card-dark">
+<div class="flex items-center gap-4">
+<div class="flex h-12 w-12 items-center justify-center rounded-lg bg-yellow-500/10 text-yellow-500">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<div>
+<p class="text-sm text-gray-500 dark:text-gray-400">Defeats</p>
+<p class="text-xl font-bold text-gray-900 dark:text-white">43</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8">
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Achievements</h3>
+<div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-yellow-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">First Conquest</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Conquer your first province.</div>
+</div>
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-gray-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">Marmara Ruler</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Conquer all provinces in the Marmara region.</div>
+</div>
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-yellow-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">Strategist</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Win a battle without losing a single unit.</div>
+</div>
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-gray-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">Iron Wall</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Successfully defend your capital 10 times.</div>
+</div>
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-gray-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">Emperor</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Conquer all of Turkey.</div>
+</div>
+<div class="group relative flex flex-col items-center justify-center rounded-lg bg-card-light p-4 text-center dark:bg-card-dark">
+<span class="material-symbols-outlined fill text-5xl text-yellow-400">emoji_events</span>
+<p class="mt-2 text-sm font-medium text-gray-700 dark:text-gray-300">Veteran</p>
+<div class="absolute bottom-full mb-2 hidden w-48 rounded-md bg-gray-800 p-2 text-xs text-white group-hover:block">Play for 100 hours.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+<div class="lg:col-span-2">
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Battle History</h3>
+<div class="mt-4 flow-root">
+<div class="-my-4 divide-y divide-gray-200 dark:divide-gray-800">
+<div class="flex items-center gap-4 py-4">
+<div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-500">
+<span class="material-symbols-outlined">swords</span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-gray-900 dark:text-white">Victory against Player B in Ankara</p>
+<p class="text-sm text-gray-500 dark:text-gray-400">2 hours ago</p>
+</div>
+<p class="text-sm font-semibold text-green-500">+25 Ranking Points</p>
+</div>
+<div class="flex items-center gap-4 py-4">
+<div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-gray-900 dark:text-white">Defeat against Player C in Istanbul</p>
+<p class="text-sm text-gray-500 dark:text-gray-400">1 day ago</p>
+</div>
+<p class="text-sm font-semibold text-red-500">-15 Ranking Points</p>
+</div>
+<div class="flex items-center gap-4 py-4">
+<div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-500">
+<span class="material-symbols-outlined">flag</span>
+</div>
+<div class="flex-1">
+<p class="font-medium text-gray-900 dark:text-white">Conquered Izmir from Player D</p>
+<p class="text-sm text-gray-500 dark:text-gray-400">3 days ago</p>
+</div>
+<p class="text-sm font-semibold text-green-500">+10 Ranking Points</p>
+</div>
+</div>
+</div>
+</div>
+<div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white">Customization</h3>
+<div class="mt-4 space-y-4 rounded-xl bg-card-light p-5 dark:bg-card-dark">
+<div>
+<label class="text-sm font-medium text-gray-700 dark:text-gray-300" for="color">Player Color</label>
+<div class="mt-2 flex items-center gap-2">
+<input class="h-8 w-12 rounded-md border-gray-300 p-1 dark:border-gray-700 dark:bg-gray-800" id="color" type="color" value="#3b82f6"/>
+<p class="text-sm text-gray-600 dark:text-gray-400">Choose your faction color on the map.</p>
+</div>
+</div>
+<div>
+<label class="text-sm font-medium text-gray-700 dark:text-gray-300" for="title">Player Title</label>
+<select class="mt-2 block w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-base focus:border-primary focus:outline-none focus:ring-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white" id="title">
+<option>The Conqueror</option>
+<option>The Strategist</option>
+<option>The Defender</option>
+</select>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-gray-700 dark:text-gray-300">Dark Mode</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:bg-primary" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<button class="w-full rounded-md bg-primary py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Save Changes</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+</body></html>

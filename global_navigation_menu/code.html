@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect" />
+  <link as="style"
+    href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Space+Grotesk%3Awght%40400%3B500%3B700"
+    onload="this.rel='stylesheet'" rel="stylesheet" />
+  <title>Stitch Design</title>
+  <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1173d4",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+          },
+          fontFamily: {
+            "display": ["Space Grotesk"]
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex h-auto min-h-screen w-full flex-col">
+    <div class="flex h-full grow flex-col items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-xl bg-white/5 dark:bg-black/10 shadow-lg backdrop-blur-lg">
+        <div class="p-6 sm:p-8">
+          <h1 class="text-3xl font-bold text-black dark:text-white mb-6 text-center">Conquest Menu</h1>
+          <div class="space-y-3">
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/main_game_screen_anasayfa/code.html">
+              <span class="text-lg font-medium text-black dark:text-white">Start Screen</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/index.html">
+              <span class="text-lg font-medium text-black dark:text-white">Play Game</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/main_game_screen_leaderboard/code.html">
+              <span class="text-lg font-medium text-black dark:text-white">Leaderboard</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/main_game_screen_rules/code.html">
+              <span class="text-lg font-medium text-black dark:text-white">Rules</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/main_game_screen_settings/code.html">
+              <span class="text-lg font-medium text-black dark:text-white">Settings</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+            <a class="flex items-center justify-between p-4 rounded-lg bg-background-light/80 dark:bg-background-dark/80 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors duration-200"
+              href="/main_game_screen_player/code.html">
+              <span class="text-lg font-medium text-black dark:text-white">Profile</span>
+              <svg class="text-primary" fill="currentColor" height="24" viewBox="0 0 256 256" width="24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z">
+                </path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

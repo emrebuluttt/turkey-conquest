@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conquer Turkey - Settings</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1173d4",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+            "card-light": "#ffffff",
+            "card-dark": "#182431",
+            "border-light": "#e5e7eb",
+            "border-dark": "#374151",
+          },
+          fontFamily: {
+            display: ["Space Grotesk"],
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+        },
+      },
+    };
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
+    }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+<div class="flex h-screen w-full flex-col">
+<header class="flex h-16 items-center justify-between border-b border-border-light dark:border-border-dark px-6 shrink-0">
+<div class="flex items-center gap-4">
+<a class="flex items-center gap-3" href="#">
+<svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+</svg>
+<h1 class="text-xl font-bold text-gray-900 dark:text-white">Conquer Turkey</h1>
+</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100/50 hover:bg-gray-200/50 dark:bg-gray-800/50 dark:hover:bg-gray-700/50">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-300">notifications</span>
+</button>
+<div class="relative">
+<button class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAxhmx9iNOb5l3hTZL7q7pkR1Nb9JqOFEXeHZONhqPufskqqH8fIVRT5kiAuxy0hHGCjQbHyPgduEAzS88rQXKTNGC1UqpFCn1P8DVhexW_TaX-b8kx4nLiPBSpvnT-P5IucqYA58pNFnxaDu-_ZYMXKsiywrEsIpY-QgQR_0Y1KgEuZ6teHgmtOiSF5dE4YCeJ3wNnoqGRK-b_8F1ulV4NYyV9SsAyQHkxQWRA4Nb-325UnR9YJBpR8FUiiLe3ov9dtW07h_JLjLY");'></div>
+<div class="hidden md:block">
+<p class="font-medium text-sm text-gray-900 dark:text-white">Player123</p>
+<p class="text-xs text-gray-500 dark:text-gray-400">Online</p>
+</div>
+<span class="material-symbols-outlined hidden md:block text-gray-500 dark:text-gray-400">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 overflow-auto bg-background-light dark:bg-background-dark">
+<div class="container mx-auto max-w-4xl py-8 px-4 sm:px-6 lg:px-8">
+<h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-8">Settings</h2>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="md:col-span-1">
+<nav class="flex flex-col space-y-1">
+<a class="flex items-center gap-3 rounded-lg px-3 py-2 text-primary bg-primary/10 dark:bg-primary/20" href="#">
+<span class="material-symbols-outlined !fill-1">person</span>
+<span class="font-medium">Profile</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50" href="#">
+<span class="material-symbols-outlined">shield</span>
+<span class="font-medium">Security</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50" href="#">
+<span class="material-symbols-outlined">volume_up</span>
+<span class="font-medium">Audio</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50" href="#">
+<span class="material-symbols-outlined">desktop_windows</span>
+<span class="font-medium">Display</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/50" href="#">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-medium">Game</span>
+</a>
+</nav>
+</div>
+<div class="md:col-span-3">
+<div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark">
+<div class="p-6 border-b border-border-light dark:border-border-dark">
+<h3 class="text-xl font-semibold text-gray-900 dark:text-white">Profile Settings</h3>
+<p class="text-gray-500 dark:text-gray-400 mt-1">Manage your public profile and user information.</p>
+</div>
+<div class="p-6 space-y-6">
+<div class="flex items-center gap-6">
+<div class="relative">
+<div class="h-24 w-24 rounded-full bg-cover bg-center" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAxhmx9iNOb5l3hTZL7q7pkR1Nb9JqOFEXeHZONhqPufskqqH8fIVRT5kiAuxy0hHGCjQbHyPgduEAzS88rQXKTNGC1UqpFCn1P8DVhexW_TaX-b8kx4nLiPBSpvnT-P5IucqYA58pNFnxaDu-_ZYMXKsiywrEsIpY-QgQR_0Y1KgEuZ6teHgmtOiSF5dE4YCeJ3wNnoqGRK-b_8F1ulV4NYyV9SsAyQHkxQWRA4Nb-325UnR9YJBpR8FUiiLe3ov9dtW07h_JLjLY");'></div>
+<button class="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white hover:bg-primary/90">
+<span class="material-symbols-outlined !text-base">edit</span>
+</button>
+</div>
+<div>
+<h4 class="text-lg font-medium text-gray-900 dark:text-white">Player123</h4>
+<p class="text-gray-500 dark:text-gray-400">Sultan of Sultans</p>
+<button class="mt-2 text-sm font-medium text-primary hover:underline">Change Avatar</button>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="username">Username</label>
+<input class="w-full rounded-lg border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark focus:ring-primary focus:border-primary" id="username" type="text" value="Player123"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="bio">Bio</label>
+<textarea class="w-full rounded-lg border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark focus:ring-primary focus:border-primary" id="bio" rows="3">A strategic mastermind with a passion for conquering new lands and building empires.</textarea>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Theme</label>
+<div class="flex items-center gap-4 mt-2">
+<button class="flex items-center gap-2 rounded-lg border p-3 w-full justify-center border-primary bg-primary/5 dark:bg-primary/10">
+<span class="material-symbols-outlined text-primary">dark_mode</span>
+<span class="text-primary font-medium">Dark</span>
+</button>
+<button class="flex items-center gap-2 rounded-lg border p-3 w-full justify-center border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-gray-800/50">
+<span class="material-symbols-outlined text-gray-600 dark:text-gray-300">light_mode</span>
+<span class="text-gray-700 dark:text-gray-300 font-medium">Light</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex justify-end gap-3 bg-gray-50 dark:bg-card-dark/50 p-4 rounded-b-xl border-t border-border-light dark:border-border-dark">
+<button class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-border-light dark:border-border-dark hover:bg-gray-100 dark:hover:bg-gray-600">Cancel</button>
+<button class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-primary hover:bg-primary/90">Save Changes</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+</body></html>

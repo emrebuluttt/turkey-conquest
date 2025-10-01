@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Conquer Turkey - Leaderboard</title>
+  <link href="data:image/x-icon;base64," rel="icon" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1173d4",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+            "card-light": "#ffffff",
+            "card-dark": "#1a2530",
+          },
+          fontFamily: {
+            display: ["Space Grotesk"],
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings:
+        'FILL' 1,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-800 dark:text-gray-200">
+  <div class="flex h-screen w-full flex-col">
+    <header class="flex items-center justify-between border-b border-gray-200 dark:border-gray-800 px-6 py-3">
+      <div class="flex items-center gap-4">
+        <svg class="h-6 w-6 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4H17.3334V17.3334H30.6666V30.6666H44V44H4V4Z" fill="currentColor"></path>
+        </svg>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Conquer Turkey</h1>
+      </div>
+      <nav class="hidden items-center gap-6 md:flex">
+        <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+          href="/index.html">Game</a>
+        <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+          href="/main_game_screen_rules/code.html">Rules</a>
+        <a class="text-sm font-medium text-primary dark:text-primary" href="#">Leaderboard</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <button
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-primary/20 hover:text-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-primary/30 dark:hover:text-primary">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="h-10 w-10 rounded-full bg-cover bg-center"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAxhmx9iNOb5l3hTZL7q7pkR1Nb9JqOFEXeHZONhqPufskqqH8fIVRT5kiAuxy0hHGCjQbHyPgduEAzS88rQXKTNGC1UqpFCn1P8DVhexW_TaX-b8kx4nLiPBSpvnT-P5IucqYA58pNFnxaDu-_ZYMXKsiywrEsIpY-QgQR_0Y1KgEuZ6teHgmtOiSF5dE4YCeJ3wNnoqGRK-b_8F1ulV4NYyV9SsAyQHkxQWRA4Nb-325UnR9YJBpR8FUiiLe3ov9dtW07h_JLjLY");'>
+        </div>
+      </div>
+    </header>
+    <main class="flex-1 overflow-y-auto bg-gray-100/50 dark:bg-background-dark/50">
+      <div class="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">Leaderboard</h2>
+        <div class="bg-card-light dark:bg-card-dark rounded-xl shadow-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-gray-50 dark:bg-gray-800/50">
+                <tr>
+                  <th class="px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                    Rank</th>
+                  <th class="px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                    Player</th>
+                  <th
+                    class="px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider text-center">
+                    Provinces</th>
+                  <th
+                    class="px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider text-center">
+                    Total Score</th>
+                  <th
+                    class="px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider text-center">
+                    Win Rate</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardData" class="divide-y divide-gray-200 dark:divide-gray-800">
+                <!-- Dynamic content will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Load leaderboard data from the game server
+    async function loadLeaderboard() {
+      try {
+        const response = await fetch('/state');
+        const data = await response.json();
+
+        if (data.success && data.gameState.leaderboard) {
+          displayLeaderboard(data.gameState.leaderboard);
+        } else {
+          showEmptyLeaderboard();
+        }
+      } catch (error) {
+        console.error('Error loading leaderboard:', error);
+        showEmptyLeaderboard();
+      }
+    }
+
+    function displayLeaderboard(leaderboard) {
+      const container = document.getElementById('leaderboardData');
+      container.innerHTML = '';
+
+      if (leaderboard.length === 0) {
+        showEmptyLeaderboard();
+        return;
+      }
+
+      leaderboard.forEach((player, index) => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors duration-200';
+
+        let rankIcon = '';
+        if (index === 0) {
+          rankIcon = '<span class="material-symbols-outlined text-yellow-500 text-2xl">emoji_events</span>';
+        } else if (index === 1) {
+          rankIcon = '<span class="material-symbols-outlined text-gray-400 text-2xl">military_tech</span>';
+        } else if (index === 2) {
+          rankIcon = '<span class="material-symbols-outlined text-orange-600 text-2xl">military_tech</span>';
+        } else {
+          rankIcon = `<span class="text-lg font-bold text-gray-500 dark:text-gray-400 ml-9">${index + 1}</span>`;
+        }
+
+        // Calculate dummy score and win rate for display
+        const score = player.provinces * 500 + Math.floor(Math.random() * 1000);
+        const winRate = Math.floor(Math.random() * 40) + 50; // 50-90%
+        const trendClass = winRate > 60 ? 'text-green-500' : winRate > 45 ? 'text-gray-500' : 'text-red-500';
+        const trendIcon = winRate > 60 ? 'trending_up' : winRate > 45 ? 'trending_flat' : 'trending_down';
+
+        row.innerHTML = `
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center gap-3">
+                    ${rankIcon}
+                    ${index >= 3 ? '' : `<span class="text-lg font-bold text-gray-900 dark:text-white">${index + 1}</span>`}
+                </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold" style="background-color: ${player.color};">
+                        ${player.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <p class="font-bold text-lg text-gray-900 dark:text-white">${player.name}</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Conqueror of ${player.provinces} provinces</p>
+                    </div>
+                </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+                <p class="font-semibold text-lg text-primary">${player.provinces}</p>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+                <p class="font-semibold text-lg text-gray-800 dark:text-gray-200">${score.toLocaleString()}</p>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <p class="font-semibold text-lg ${trendClass}">${winRate}%</p>
+                    <span class="material-symbols-outlined ${trendClass} text-lg">${trendIcon}</span>
+                </div>
+            </td>
+        `;
+
+        container.appendChild(row);
+      });
+    }
+
+    function showEmptyLeaderboard() {
+      const container = document.getElementById('leaderboardData');
+      container.innerHTML = `
+        <tr>
+            <td colspan="5" class="px-6 py-12 text-center">
+                <div class="flex flex-col items-center gap-4">
+                    <span class="material-symbols-outlined text-gray-400 text-6xl">leaderboard</span>
+                    <p class="text-lg text-gray-500 dark:text-gray-400">No players yet</p>
+                    <p class="text-sm text-gray-400 dark:text-gray-500">Join the game to see the leaderboard!</p>
+                    <a href="/index.html" class="mt-4 bg-primary hover:bg-primary/90 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                        Join Game
+                    </a>
+                </div>
+            </td>
+        </tr>
+    `;
+    }
+
+    // Load leaderboard when page loads
+    document.addEventListener('DOMContentLoaded', loadLeaderboard);
+
+    // Refresh leaderboard every 5 seconds
+    setInterval(loadLeaderboard, 5000);
+  </script>
+
+</body>
+
+</html>
